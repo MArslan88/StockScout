@@ -18,12 +18,16 @@ public interface DaoHelper {
 
     @Query("SELECT * FROM products WHERE id = :id LIMIT 1")
     Products getProductById(String id);
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insertProducts(Products products);
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insertAllProducts(List<Products> productsList);
+
     @Update
     void updateProduct(Products product);
+
     @Delete
     void deleteProduct(Products product);
 

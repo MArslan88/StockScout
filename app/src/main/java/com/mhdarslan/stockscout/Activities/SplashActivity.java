@@ -39,7 +39,18 @@ public class SplashActivity extends AppCompatActivity {
 
         databaseHelper = DatabaseHelper.getDb(this);
         logoAnimation();
-        getProducts();
+
+        Executors.newSingleThreadExecutor().execute(() -> {
+            boolean isEmpty = databaseHelper.daoHelper().getAllProducts().isEmpty();
+            runOnUiThread(() -> {
+                if(isEmpty){
+                    // if database is empty then only fetch the products
+                    getProducts();
+                } else {
+                    loadScreen();
+                }
+            });
+        });
 
     }
 

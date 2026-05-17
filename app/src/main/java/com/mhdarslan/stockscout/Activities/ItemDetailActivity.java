@@ -2,6 +2,7 @@ package com.mhdarslan.stockscout.Activities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -11,15 +12,20 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.mhdarslan.stockscout.Adapters.AliasesAdapter;
+import com.mhdarslan.stockscout.DBHelper.DatabaseHelper;
 import com.mhdarslan.stockscout.Models.Products;
 import com.mhdarslan.stockscout.R;
 import com.mhdarslan.stockscout.Utills.DateFormater;
 import com.mhdarslan.stockscout.databinding.ActivityItemDetailBinding;
 
+import java.util.concurrent.Executors;
+
 public class ItemDetailActivity extends AppCompatActivity {
     ActivityItemDetailBinding binding;
     Products product;
     AliasesAdapter aliasesAdapter;
+
+    DatabaseHelper databaseHelper;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -28,6 +34,7 @@ public class ItemDetailActivity extends AppCompatActivity {
 
         binding.rvAliases.setLayoutManager(new LinearLayoutManager(this));
         product = getIntent().getParcelableExtra("product");
+        databaseHelper = DatabaseHelper.getDb(this);
         getData();
         clickListeners();
 
@@ -55,8 +62,19 @@ public class ItemDetailActivity extends AppCompatActivity {
         });
 
         binding.btnPick.setOnClickListener(view -> {
-            startActivity(new Intent(this, PickActivity.class));
-            finish();
+            if(product.getOnHandQty() >= 1){
+                product.setOnHandQty(product.getOnHandQty() - 1);
+                product.setUpdatedAt(DateFormater.getDate());
+                Executors.newSingleThreadExecutor().execute(() -> {
+                    databaseHelper.daoHelper().updateProduct(product);
+                    runOnUiThread(() -> {
+                        startActivity(new Intent(this, PickActivity.class));
+                        finish();
+                    });
+                });                
+            } else {
+                Toast.makeText(this, "On Hand Quantity is insufficient to pick.", Toast.LENGTH_SHORT).show();
+            }
         });
     }
 }
