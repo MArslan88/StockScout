@@ -15,6 +15,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.mhdarslan.stockscout.DBHelper.DatabaseHelper;
+import com.mhdarslan.stockscout.Helper.UIHelper;
 import com.mhdarslan.stockscout.MainActivity;
 import com.mhdarslan.stockscout.Models.Products;
 import com.mhdarslan.stockscout.R;
@@ -70,7 +71,7 @@ public class SplashActivity extends AppCompatActivity {
 
                 } else {
                     System.out.println("Response error: " + response.message());
-                    Toast.makeText(SplashActivity.this, response.message(), Toast.LENGTH_SHORT).show();
+                    UIHelper.showLongToast(SplashActivity.this, response.message());
                 }
                 loadScreen();
             }
@@ -78,20 +79,13 @@ public class SplashActivity extends AppCompatActivity {
             @Override
             public void onFailure(retrofit2.Call<List<Products>> call, Throwable t) {
                 t.printStackTrace();
-                Toast.makeText(SplashActivity.this, "Something went wrong", Toast.LENGTH_SHORT).show();
+                UIHelper.showLongToast(SplashActivity.this, "Something wrong");
                 loadScreen();
             }
         });
     }
 
     private void loadScreen() {
-//        Handler handler = new Handler();
-//        handler.postDelayed(new Runnable() {
-//            @Override
-//            public void run() {
-//            }
-//
-//        }, 2000);
         Intent intent = new Intent(SplashActivity.this, MainActivity.class);
         startActivity(intent);
         finish();

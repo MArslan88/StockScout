@@ -1,6 +1,7 @@
 package com.mhdarslan.stockscout;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.widget.Toast;
 
@@ -10,7 +11,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.mhdarslan.stockscout.Activities.ItemDetailActivity;
 import com.mhdarslan.stockscout.Activities.SplashActivity;
 import com.mhdarslan.stockscout.Adapters.ProductAdapter;
+import com.mhdarslan.stockscout.Connectivity.HttpWeb;
 import com.mhdarslan.stockscout.DBHelper.DatabaseHelper;
+import com.mhdarslan.stockscout.Helper.UIHelper;
 import com.mhdarslan.stockscout.Models.Products;
 import com.mhdarslan.stockscout.Services.RetrofitClient;
 import com.mhdarslan.stockscout.databinding.ActivityMainBinding;
@@ -19,11 +22,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executors;
 
+import cn.pedant.SweetAlert.SweetAlertDialog;
+
 public class MainActivity extends AppCompatActivity {
     ActivityMainBinding binding;
     ProductAdapter productAdapter;
     List<Products> productsList;
     DatabaseHelper databaseHelper;
+    SweetAlertDialog pDialog;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,6 +40,11 @@ public class MainActivity extends AppCompatActivity {
 
         binding.rvProducts.setLayoutManager(new LinearLayoutManager(this));
         productsList = new ArrayList<>();
+
+        pDialog = new SweetAlertDialog(this, SweetAlertDialog.PROGRESS_TYPE);
+        pDialog.getProgressHelper().setBarColor(Color.parseColor("#A5DC86"));
+        pDialog.setTitleText("Loading");
+        pDialog.setCancelable(false);
 
         databaseHelper = DatabaseHelper.getDb(this);
         clickListeners();
@@ -59,6 +71,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void getOnlineProducts() {
+        pDialog.show();
         RetrofitClient.getApiService().getProducts().enqueue(new retrofit2.Callback<List<Products>>() {
             @Override
             public void onResponse(retrofit2.Call<List<Products>> call,
@@ -76,6 +89,7 @@ public class MainActivity extends AppCompatActivity {
                     System.out.println("Response error: " + response.message());
                     Toast.makeText(MainActivity.this, response.message(), Toast.LENGTH_SHORT).show();
                 }
+                pDialog.dismiss();
                 getProducts();
             }
 
@@ -83,6 +97,7 @@ public class MainActivity extends AppCompatActivity {
             public void onFailure(retrofit2.Call<List<Products>> call, Throwable t) {
                 t.printStackTrace();
                 Toast.makeText(MainActivity.this, "Something went wrong", Toast.LENGTH_SHORT).show();
+                pDialog.dismissWithAnimation();
                 getProducts();
             }
         });
@@ -94,7 +109,11 @@ public class MainActivity extends AppCompatActivity {
         });
 
         binding.btnSynced.setOnClickListener(view -> {
-            getOnlineProducts();
+            if (HttpWeb.isConnectingToInternet(this)) {
+                getOnlineProducts();
+            } else {
+                UIHelper.showErrorDialog(this, getString(R.string.error), getString(R.string.internet_error), 1);
+            }
         });
     }
 

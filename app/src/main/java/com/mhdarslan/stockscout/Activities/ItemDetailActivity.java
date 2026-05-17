@@ -12,7 +12,9 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.mhdarslan.stockscout.Adapters.AliasesAdapter;
+import com.mhdarslan.stockscout.Connectivity.HttpWeb;
 import com.mhdarslan.stockscout.DBHelper.DatabaseHelper;
+import com.mhdarslan.stockscout.Models.PickUiModel;
 import com.mhdarslan.stockscout.Models.Products;
 import com.mhdarslan.stockscout.R;
 import com.mhdarslan.stockscout.Utills.DateFormater;
@@ -24,7 +26,7 @@ public class ItemDetailActivity extends AppCompatActivity {
     ActivityItemDetailBinding binding;
     Products product;
     AliasesAdapter aliasesAdapter;
-
+    boolean syncStatus = false;
     DatabaseHelper databaseHelper;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,12 +65,23 @@ public class ItemDetailActivity extends AppCompatActivity {
 
         binding.btnPick.setOnClickListener(view -> {
             if(product.getOnHandQty() >= 1){
+                if (HttpWeb.isConnectingToInternet(this)) {
+                    syncStatus = true;
+                }
                 product.setOnHandQty(product.getOnHandQty() - 1);
                 product.setUpdatedAt(DateFormater.getDate());
+
+                PickUiModel pickUiModel = new PickUiModel(
+                        product.getName() + "(" + product.getItemCode() + ")",
+                        product.getUpdatedAt(),
+                        product.getOnHandQty(),
+                        syncStatus);
                 Executors.newSingleThreadExecutor().execute(() -> {
                     databaseHelper.daoHelper().updateProduct(product);
                     runOnUiThread(() -> {
-                        startActivity(new Intent(this, PickActivity.class));
+                        Intent intent = new Intent(this, PickActivity.class);
+                        intent.putExtra("pickUiModel", pickUiModel);
+                        startActivity(intent);
                         finish();
                     });
                 });                

@@ -11,4 +11,6 @@
     <string name="quantity_updated">Quantity updated</string>
     <string name="pick_decrease_by_1">PICK (Decrease by 1)</string>
     <string name="pending_sync">Pending Sync</string>
+    <string name="error">Error</string>
+    <string name="internet_error">Check your internet connection.</string>
 </resources>
