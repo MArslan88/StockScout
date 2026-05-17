@@ -1,18 +1,28 @@
 package com.mhdarslan.stockscout;
 
+import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
+import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.journeyapps.barcodescanner.ScanContract;
+import com.journeyapps.barcodescanner.ScanOptions;
 import com.mhdarslan.stockscout.Activities.ItemDetailActivity;
 import com.mhdarslan.stockscout.Activities.SplashActivity;
 import com.mhdarslan.stockscout.Adapters.ProductAdapter;
+import com.mhdarslan.stockscout.BarcodeReader.CaptureAct;
 import com.mhdarslan.stockscout.Connectivity.HttpWeb;
 import com.mhdarslan.stockscout.DBHelper.DatabaseHelper;
 import com.mhdarslan.stockscout.Helper.UIHelper;
@@ -72,7 +82,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void filter(String text) {
-        if (productAdapter == null) return;
+        Log.d("SearchDebug", "Filter text: " + text);
+        if (productAdapter == null) {
+            Log.d("SearchDebug", "productAdapter is null");
+            return;
+        }
 
         List<Products> filteredList = new ArrayList<>();
         for (Products item : productsList) {
@@ -94,22 +108,26 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void getProducts() {
-        Executors.newSingleThreadExecutor().execute(() -> {
-            List<Products> list = databaseHelper.daoHelper().getAllProducts();
-            runOnUiThread(() -> {
-                productsList.clear();
-                productsList.addAll(list);
-                if (!productsList.isEmpty()) {
-                    productAdapter = new ProductAdapter(this, productsList, new ProductAdapter.OnItemClick() {
-                        @Override
-                        public void onClick(Products products) {
-                            startActivity(new Intent(MainActivity.this, ItemDetailActivity.class).putExtra("product", products));
-                        }
-                    });
-                    binding.rvProducts.setAdapter(productAdapter);
-                }
+        if (binding.editText.getText().toString().isEmpty()) {
+            Executors.newSingleThreadExecutor().execute(() -> {
+                List<Products> list = databaseHelper.daoHelper().getAllProducts();
+                runOnUiThread(() -> {
+                    productsList.clear();
+                    productsList.addAll(list);
+                    if (!productsList.isEmpty()) {
+                        productAdapter = new ProductAdapter(this, productsList, new ProductAdapter.OnItemClick() {
+                            @Override
+                            public void onClick(Products products) {
+                                binding.editText.setText("");
+                                binding.editText.clearFocus();
+                                startActivity(new Intent(MainActivity.this, ItemDetailActivity.class).putExtra("product", products));
+                            }
+                        });
+                        binding.rvProducts.setAdapter(productAdapter);
+                    }
+                });
             });
-        });
+        }
     }
 
     private void getOnlineProducts() {
@@ -147,7 +165,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void clickListeners() {
         binding.btnBarcode.setOnClickListener(view -> {
-
+            scanCode();
         });
 
         binding.btnSynced.setOnClickListener(view -> {
@@ -157,7 +175,37 @@ public class MainActivity extends AppCompatActivity {
                 UIHelper.showErrorDialog(this, getString(R.string.error), getString(R.string.internet_error), 1);
             }
         });
+
+        binding.main.setOnClickListener(v -> {
+            keyboardHide(v);
+            binding.editText.clearFocus();
+        });
     }
+
+    private void keyboardHide(View view) {
+        view = this.getCurrentFocus();
+        if (view != null) {
+            InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+        }
+    }
+
+    private void scanCode() {
+        ScanOptions options = new ScanOptions();
+        options.setPrompt("Volume up to flash on");
+        options.setBeepEnabled(true);
+        options.setOrientationLocked(true);
+        options.setCaptureActivity(CaptureAct.class);
+        barLauncher.launch(options);
+    }
+
+    ActivityResultLauncher<ScanOptions> barLauncher = registerForActivityResult(new ScanContract(), result -> {
+        if(result.getContents() != null){
+            Log.d("SearchDebug", "Scan result: " + result.getContents());
+            binding.editText.setText(result.getContents());
+            filter(result.getContents());
+        }
+    });
 
     @Override
     protected void onResume() {
