@@ -1,0 +1,24 @@
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="20"
+    android:viewportHeight="20">
+  <path
+      android:pathData="M18.506,17.328L14.068,12.891C15.17,11.53 15.833,9.801 15.833,7.918C15.833,3.553 12.281,0.001 7.917,0.001C3.552,0.001 0,3.553 0,7.918C0,12.283 3.552,15.834 7.917,15.834C9.8,15.834 11.529,15.171 12.89,14.069L17.327,18.507C17.49,18.669 17.703,18.751 17.917,18.751C18.13,18.751 18.343,18.669 18.506,18.507C18.831,18.181 18.831,17.654 18.506,17.328ZM7.917,14.167C4.47,14.167 1.667,11.364 1.667,7.918C1.667,4.471 4.47,1.668 7.917,1.668C11.363,1.668 14.167,4.471 14.167,7.918C14.167,11.364 11.363,14.167 7.917,14.167Z"
+      android:fillColor="#868889"/>
+</vector>

@@ -1,7 +1,39 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="Base.Theme.StockScout" parent="Theme.Material3.Light.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+    <style name="Base.Theme.StockScout" parent="Theme.MaterialComponents.Light.NoActionBar.Bridge">
+        <!-- Customize your light theme here. -->
+        <item name="android:colorPrimaryDark">@color/primaryDarkColor</item>
+        <!-- Primary brand color. -->
+        <item name="colorPrimary">@color/skyBlue</item>
+        <item name="colorPrimaryVariant">@color/primaryDarkColor</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <!-- Secondary brand color. -->
+        <item name="colorSecondary">@color/skyBlue</item>
+        <item name="colorSecondaryVariant">@color/primaryDarkColor</item>
+        <item name="colorOnSecondary">@color/black</item>
+    </style>
+
+    <style name="mainHeaderText">
+        <item name="fontFamily">@font/univers_bold</item>
+        <item name="android:textSize">20dp</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="bigHeadingText">
+        <item name="fontFamily">@font/univers_bold</item>
+        <item name="android:textSize">18dp</item>
+        <item name="android:textColor">@color/black</item>
+    </style>
+
+    <style name="smallText">
+        <item name="fontFamily">@font/univers_reg</item>
+        <item name="android:textSize">14dp</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="mediumText">
+        <item name="fontFamily">@font/univers_reg</item>
+        <item name="android:textSize">14dp</item>
+        <item name="android:textColor">@color/black</item>
     </style>
 </resources>
