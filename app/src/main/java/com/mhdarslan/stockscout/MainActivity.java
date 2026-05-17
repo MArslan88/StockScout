@@ -3,6 +3,8 @@ package com.mhdarslan.stockscout;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -41,14 +43,54 @@ public class MainActivity extends AppCompatActivity {
         binding.rvProducts.setLayoutManager(new LinearLayoutManager(this));
         productsList = new ArrayList<>();
 
+        databaseHelper = DatabaseHelper.getDb(this);
+        dialogInit();
+        clickListeners();
+        setupSearch();
+    }
+
+    private void dialogInit() {
         pDialog = new SweetAlertDialog(this, SweetAlertDialog.PROGRESS_TYPE);
         pDialog.getProgressHelper().setBarColor(Color.parseColor("#A5DC86"));
         pDialog.setTitleText("Loading");
         pDialog.setCancelable(false);
+    }
 
-        databaseHelper = DatabaseHelper.getDb(this);
-        clickListeners();
+    private void setupSearch() {
+        binding.editText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
 
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                filter(s.toString());
+            }
+        });
+    }
+
+    private void filter(String text) {
+        if (productAdapter == null) return;
+
+        List<Products> filteredList = new ArrayList<>();
+        for (Products item : productsList) {
+            boolean matchesAlias = false;
+            if (item.getAliases() != null) {
+                for (String alias : item.getAliases()) {
+                    if (alias.toLowerCase().contains(text.toLowerCase())) {
+                        matchesAlias = true;
+                        break;
+                    }
+                }
+            }
+
+            if (item.getItemCode().toLowerCase().contains(text.toLowerCase()) || matchesAlias) {
+                filteredList.add(item);
+            }
+        }
+        productAdapter.filterList(filteredList);
     }
 
     private void getProducts() {

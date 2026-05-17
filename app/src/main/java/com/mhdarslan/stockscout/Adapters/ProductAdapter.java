@@ -54,6 +54,11 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
         return productsList.size();
     }
 
+    public void filterList(List<Products> filteredList) {
+        this.productsList = filteredList;
+        notifyDataSetChanged();
+    }
+
     public class ViewHolder extends RecyclerView.ViewHolder {
         TextView itemCodeTxt, itemNameTxt, itemQty;
         public ViewHolder(@NonNull View itemView) {
