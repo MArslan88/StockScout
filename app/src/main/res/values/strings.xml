@@ -13,4 +13,7 @@
     <string name="pending_sync">Pending Sync</string>
     <string name="error">Error</string>
     <string name="internet_error">Check your internet connection.</string>
+    <string name="warning">Warning</string>
+    <string name="insufficient_quantity">On Hand Quantity is insufficient to pick</string>
+    <string name="something_went_wrong">Something went wrong</string>
 </resources>

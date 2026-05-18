@@ -41,6 +41,18 @@ public class SplashActivity extends AppCompatActivity {
         databaseHelper = DatabaseHelper.getDb(this);
         logoAnimation();
 
+        Handler handler = new Handler();
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                mainLogic();
+            }
+        }, 2000);
+
+
+    }
+
+    private void mainLogic() {
         Executors.newSingleThreadExecutor().execute(() -> {
             boolean isEmpty = databaseHelper.daoHelper().getAllProducts().isEmpty();
             runOnUiThread(() -> {
@@ -52,7 +64,6 @@ public class SplashActivity extends AppCompatActivity {
                 }
             });
         });
-
     }
 
     private void getProducts() {

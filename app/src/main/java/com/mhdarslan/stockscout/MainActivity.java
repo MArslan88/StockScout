@@ -156,7 +156,8 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onFailure(retrofit2.Call<List<Products>> call, Throwable t) {
                 t.printStackTrace();
-                Toast.makeText(MainActivity.this, "Something went wrong", Toast.LENGTH_SHORT).show();
+                UIHelper.showErrorDialog(MainActivity.this, getString(R.string.error),getString(R.string.something_went_wrong),1);
+
                 pDialog.dismissWithAnimation();
                 getProducts();
             }

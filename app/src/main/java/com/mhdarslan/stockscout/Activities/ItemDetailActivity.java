@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.mhdarslan.stockscout.Adapters.AliasesAdapter;
 import com.mhdarslan.stockscout.Connectivity.HttpWeb;
 import com.mhdarslan.stockscout.DBHelper.DatabaseHelper;
+import com.mhdarslan.stockscout.Helper.UIHelper;
 import com.mhdarslan.stockscout.Models.PickUiModel;
 import com.mhdarslan.stockscout.Models.Products;
 import com.mhdarslan.stockscout.R;
@@ -86,7 +87,7 @@ public class ItemDetailActivity extends AppCompatActivity {
                     });
                 });                
             } else {
-                Toast.makeText(this, "On Hand Quantity is insufficient to pick.", Toast.LENGTH_SHORT).show();
+                UIHelper.showErrorDialog(this, getString(R.string.warning), getString(R.string.insufficient_quantity),3);
             }
         });
     }
