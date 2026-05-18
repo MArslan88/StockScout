@@ -16,6 +16,13 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.work.Constraints;
+import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.ExistingWorkPolicy;
+import androidx.work.NetworkType;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
 
 import com.journeyapps.barcodescanner.ScanContract;
 import com.journeyapps.barcodescanner.ScanOptions;
@@ -28,10 +35,12 @@ import com.mhdarslan.stockscout.DBHelper.DatabaseHelper;
 import com.mhdarslan.stockscout.Helper.UIHelper;
 import com.mhdarslan.stockscout.Models.Products;
 import com.mhdarslan.stockscout.Services.RetrofitClient;
+import com.mhdarslan.stockscout.WorkManager.SyncWorker;
 import com.mhdarslan.stockscout.databinding.ActivityMainBinding;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.Executors;
 
 import cn.pedant.SweetAlert.SweetAlertDialog;
@@ -57,6 +66,18 @@ public class MainActivity extends AppCompatActivity {
         dialogInit();
         clickListeners();
         setupSearch();
+        setupSyncWorker();
+    }
+
+    private void setupSyncWorker() {
+        Constraints constraints = new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build();
+        PeriodicWorkRequest syncRequest = new PeriodicWorkRequest.Builder(SyncWorker.class, 15, TimeUnit.MINUTES).setConstraints(constraints).build();
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork("SyncWork", ExistingPeriodicWorkPolicy.KEEP, syncRequest);
+
+        // Also schedule a OneTimeWorkRequest that runs as soon as internet is available
+        OneTimeWorkRequest immediateSyncRequest = new OneTimeWorkRequest.Builder(SyncWorker.class).setConstraints(constraints).build();
+        WorkManager.getInstance(this).enqueueUniqueWork("ImmediateSync", ExistingWorkPolicy.KEEP, immediateSyncRequest
+        );
     }
 
     private void dialogInit() {

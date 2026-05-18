@@ -7,6 +7,11 @@ import android.util.Log;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.work.Constraints;
+import androidx.work.ExistingWorkPolicy;
+import androidx.work.NetworkType;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.WorkManager;
 
 import com.mhdarslan.stockscout.Adapters.AliasesAdapter;
 import com.mhdarslan.stockscout.Connectivity.HttpWeb;
@@ -19,6 +24,7 @@ import com.mhdarslan.stockscout.Models.StockUpdateRequest;
 import com.mhdarslan.stockscout.R;
 import com.mhdarslan.stockscout.Services.RetrofitClient;
 import com.mhdarslan.stockscout.Utills.DateFormater;
+import com.mhdarslan.stockscout.WorkManager.SyncWorker;
 import com.mhdarslan.stockscout.databinding.ActivityItemDetailBinding;
 
 import java.util.UUID;
@@ -107,6 +113,12 @@ public class ItemDetailActivity extends AppCompatActivity {
         Executors.newSingleThreadExecutor().execute(() -> {
             databaseHelper.daoHelper().updateProduct(product);
             databaseHelper.daoHelper().insertPickProduct(pickModel);
+            
+            // If the item was not synced instantly (offline), then it ensure WorkManager triggers as soon as internet is back
+            if (!pickModel.isSyncStatus()) {
+                triggerImmediateSync();
+            }
+
             runOnUiThread(() -> {
                 Intent intent = new Intent(this, PickActivity.class);
                 intent.putExtra("confirmationModel", confirmationModel);
@@ -160,5 +172,11 @@ public class ItemDetailActivity extends AppCompatActivity {
         pDialog.getProgressHelper().setBarColor(Color.parseColor("#A5DC86"));
         pDialog.setTitleText("Loading");
         pDialog.setCancelable(false);
+    }
+
+    private void triggerImmediateSync() {
+        Constraints constraints = new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build();
+        OneTimeWorkRequest syncRequest = new OneTimeWorkRequest.Builder(SyncWorker.class).setConstraints(constraints).build();
+        WorkManager.getInstance(this).enqueueUniqueWork("ImmediateSync", ExistingWorkPolicy.KEEP, syncRequest);
     }
 }
