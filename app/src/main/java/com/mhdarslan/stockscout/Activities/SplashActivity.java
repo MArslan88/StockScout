@@ -90,7 +90,7 @@ public class SplashActivity extends AppCompatActivity {
             @Override
             public void onFailure(retrofit2.Call<List<Products>> call, Throwable t) {
                 t.printStackTrace();
-                UIHelper.showLongToast(SplashActivity.this, "Something wrong, or check your internet and open app again");
+                UIHelper.showShortToast(SplashActivity.this, "Something wrong, or check your internet and open app again");
                 loadScreen();
             }
         });

@@ -1,7 +1,10 @@
 package com.mhdarslan.stockscout.WorkManager;
 
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.work.Worker;
@@ -39,6 +42,7 @@ public class SyncWorker extends Worker {
             }
 
             boolean allSuccessful = true;
+            int syncedCount = 0;
 
             for (PickModel pick : unsyncedProducts) {
                 try {
@@ -54,6 +58,7 @@ public class SyncWorker extends Worker {
                         pick.setSyncStatus(true);
                         databaseHelper.daoHelper().updatePickProduct(pick);
                         Log.d(TAG, "Synced item: " + pick.getItemCode());
+                        syncedCount++;
                     } else {
                         Log.e(TAG, "Failed to sync item: " + pick.getItemCode() + " - " + response.message());
                         allSuccessful = false;
@@ -64,11 +69,20 @@ public class SyncWorker extends Worker {
                 }
             }
 
+            if (syncedCount > 0) {
+                showToast("Data synced successfully: " + syncedCount + " items updated.");
+            }
+
             if (allSuccessful) {
                 return Result.success();
             } else {
                 return Result.retry();
             }
         }
+    }
+
+    private void showToast(String message) {
+        new Handler(Looper.getMainLooper()).post(() ->
+                Toast.makeText(getApplicationContext(), message, Toast.LENGTH_SHORT).show());
     }
 }

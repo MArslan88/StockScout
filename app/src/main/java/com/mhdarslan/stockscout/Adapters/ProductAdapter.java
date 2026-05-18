@@ -42,7 +42,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
         holder.itemNameTxt.setText(model.getName());
         holder.itemQty.setText("Qty: " + model.getOnHandQty());
 
-        holder.itemQty.setOnClickListener(view -> {
+        holder.itemView.setOnClickListener(view -> {
             if (clickListener != null) {
                 clickListener.onClick(model);
             }

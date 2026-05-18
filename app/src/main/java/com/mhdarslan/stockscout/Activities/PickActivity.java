@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.mhdarslan.stockscout.Adapters.PickConfAdapter;
+import com.mhdarslan.stockscout.Helper.UIHelper;
 import com.mhdarslan.stockscout.Models.ConfirmationModel;
 import com.mhdarslan.stockscout.databinding.ActivityPickBinding;
 
@@ -33,10 +34,12 @@ public class PickActivity extends AppCompatActivity {
 
     private void getData() {
         confirmationModelList = new ArrayList<>();
-
         confirmationModel = getIntent().getParcelableExtra("confirmationModel");
 
         if(confirmationModel != null){
+            if(!confirmationModel.isStatus()){
+                UIHelper.showShortToast(PickActivity.this, "Offline, pending sync");
+            }
             confirmationModelList.add(confirmationModel);
             confirmationModelList.add(confirmationModel);
             confirmationModelList.add(confirmationModel);
