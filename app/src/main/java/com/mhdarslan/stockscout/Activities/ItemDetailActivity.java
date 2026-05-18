@@ -2,25 +2,22 @@ package com.mhdarslan.stockscout.Activities;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.mhdarslan.stockscout.Adapters.AliasesAdapter;
 import com.mhdarslan.stockscout.Connectivity.HttpWeb;
 import com.mhdarslan.stockscout.DBHelper.DatabaseHelper;
 import com.mhdarslan.stockscout.Helper.UIHelper;
-import com.mhdarslan.stockscout.Models.PickUiModel;
+import com.mhdarslan.stockscout.Models.ConfirmationModel;
+import com.mhdarslan.stockscout.Models.PickModel;
 import com.mhdarslan.stockscout.Models.Products;
 import com.mhdarslan.stockscout.R;
 import com.mhdarslan.stockscout.Utills.DateFormater;
 import com.mhdarslan.stockscout.databinding.ActivityItemDetailBinding;
 
+import java.util.UUID;
 import java.util.concurrent.Executors;
 
 public class ItemDetailActivity extends AppCompatActivity {
@@ -72,16 +69,23 @@ public class ItemDetailActivity extends AppCompatActivity {
                 product.setOnHandQty(product.getOnHandQty() - 1);
                 product.setUpdatedAt(DateFormater.getDate());
 
-                PickUiModel pickUiModel = new PickUiModel(
+                ConfirmationModel confirmationModel = new ConfirmationModel(
                         product.getName() + "(" + product.getItemCode() + ")",
                         product.getUpdatedAt(),
                         product.getOnHandQty(),
                         syncStatus);
+                PickModel pickModel = new PickModel();
+                pickModel.setId(UUID.randomUUID().toString());
+                pickModel.setItemCode(product.getItemCode());
+                pickModel.setNewQuantity(product.getOnHandQty());
+                pickModel.setTimestamp(product.getUpdatedAt());
+                pickModel.setSyncStatus(syncStatus);
                 Executors.newSingleThreadExecutor().execute(() -> {
                     databaseHelper.daoHelper().updateProduct(product);
+                    databaseHelper.daoHelper().insertPickProduct(pickModel);
                     runOnUiThread(() -> {
                         Intent intent = new Intent(this, PickActivity.class);
-                        intent.putExtra("pickUiModel", pickUiModel);
+                        intent.putExtra("confirmationModel", confirmationModel);
                         startActivity(intent);
                         finish();
                     });

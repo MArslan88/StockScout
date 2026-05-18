@@ -12,17 +12,17 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.mhdarslan.stockscout.Models.PickUiModel;
+import com.mhdarslan.stockscout.Models.ConfirmationModel;
 import com.mhdarslan.stockscout.R;
 import com.mhdarslan.stockscout.Utills.DateFormater;
 
 import java.util.List;
 
 public class PickConfAdapter extends RecyclerView.Adapter<PickConfAdapter.ViewHolder> {
-    List<PickUiModel> pickUiModelList;
+    List<ConfirmationModel> confirmationModelList;
 
-    public PickConfAdapter(List<PickUiModel> pickUiModelList) {
-        this.pickUiModelList = pickUiModelList;
+    public PickConfAdapter(List<ConfirmationModel> confirmationModelList) {
+        this.confirmationModelList = confirmationModelList;
     }
 
     @NonNull
@@ -33,7 +33,7 @@ public class PickConfAdapter extends RecyclerView.Adapter<PickConfAdapter.ViewHo
 
     @Override
     public void onBindViewHolder(@NonNull PickConfAdapter.ViewHolder holder, int position) {
-        PickUiModel model = pickUiModelList.get(position);
+        ConfirmationModel model = confirmationModelList.get(position);
 
         holder.dataTxt.setVisibility(VISIBLE);
         holder.lnr_status.setVisibility(GONE);
@@ -69,7 +69,7 @@ public class PickConfAdapter extends RecyclerView.Adapter<PickConfAdapter.ViewHo
 
     @Override
     public int getItemCount() {
-        return pickUiModelList.size();
+        return confirmationModelList.size();
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {

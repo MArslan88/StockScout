@@ -2,16 +2,11 @@ package com.mhdarslan.stockscout.Activities;
 
 import android.os.Bundle;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.mhdarslan.stockscout.Adapters.PickConfAdapter;
-import com.mhdarslan.stockscout.Models.PickUiModel;
-import com.mhdarslan.stockscout.R;
+import com.mhdarslan.stockscout.Models.ConfirmationModel;
 import com.mhdarslan.stockscout.databinding.ActivityPickBinding;
 
 import java.util.ArrayList;
@@ -22,8 +17,8 @@ public class PickActivity extends AppCompatActivity {
     String item, time;
     int quantity;
     boolean status;
-    PickUiModel pickUiModel;
-    List<PickUiModel> pickUiModelList;
+    ConfirmationModel confirmationModel;
+    List<ConfirmationModel> confirmationModelList;
     PickConfAdapter pickConfAdapter;
 
     @Override
@@ -37,18 +32,18 @@ public class PickActivity extends AppCompatActivity {
     }
 
     private void getData() {
-        pickUiModelList = new ArrayList<>();
+        confirmationModelList = new ArrayList<>();
 
-        pickUiModel = getIntent().getParcelableExtra("pickUiModel");
+        confirmationModel = getIntent().getParcelableExtra("confirmationModel");
 
-        if(pickUiModel != null){
-            pickUiModelList.add(pickUiModel);
-            pickUiModelList.add(pickUiModel);
-            pickUiModelList.add(pickUiModel);
-            pickUiModelList.add(pickUiModel);
+        if(confirmationModel != null){
+            confirmationModelList.add(confirmationModel);
+            confirmationModelList.add(confirmationModel);
+            confirmationModelList.add(confirmationModel);
+            confirmationModelList.add(confirmationModel);
 
             binding.rvPickDetail.setLayoutManager(new LinearLayoutManager(this));
-            pickConfAdapter = new PickConfAdapter(pickUiModelList);
+            pickConfAdapter = new PickConfAdapter(confirmationModelList);
             binding.rvPickDetail.setAdapter(pickConfAdapter);
         }
 

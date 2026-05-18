@@ -8,8 +8,9 @@ import androidx.room.RoomDatabase;
 import androidx.room.TypeConverters;
 
 import com.mhdarslan.stockscout.DAO.DaoHelper;
+import com.mhdarslan.stockscout.Models.PickModel;
 import com.mhdarslan.stockscout.Models.Products;
-@Database(entities = {Products.class}, exportSchema = false, version = 1)
+@Database(entities = {Products.class, PickModel.class}, exportSchema = false, version = 1)
 @TypeConverters({Converters.class})
 public abstract class DatabaseHelper extends RoomDatabase {
 

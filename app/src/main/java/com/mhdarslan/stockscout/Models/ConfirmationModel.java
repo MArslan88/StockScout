@@ -5,36 +5,36 @@ import android.os.Parcelable;
 
 import androidx.annotation.NonNull;
 
-public class PickUiModel implements Parcelable {
+public class ConfirmationModel implements Parcelable {
     String item;
     String time;
     int quantity;
     boolean status;
 
 
-    public PickUiModel(String item, String time, int quantity, boolean status) {
+    public ConfirmationModel(String item, String time, int quantity, boolean status) {
         this.item = item;
         this.time = time;
         this.quantity = quantity;
         this.status = status;
     }
 
-    protected PickUiModel(Parcel in) {
+    protected ConfirmationModel(Parcel in) {
         item = in.readString();
         time = in.readString();
         quantity = in.readInt();
         status = in.readByte() != 0;
     }
 
-    public static final Creator<PickUiModel> CREATOR = new Creator<PickUiModel>() {
+    public static final Creator<ConfirmationModel> CREATOR = new Creator<ConfirmationModel>() {
         @Override
-        public PickUiModel createFromParcel(Parcel in) {
-            return new PickUiModel(in);
+        public ConfirmationModel createFromParcel(Parcel in) {
+            return new ConfirmationModel(in);
         }
 
         @Override
-        public PickUiModel[] newArray(int size) {
-            return new PickUiModel[size];
+        public ConfirmationModel[] newArray(int size) {
+            return new ConfirmationModel[size];
         }
     };
 
