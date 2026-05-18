@@ -1,7 +1,9 @@
 package com.mhdarslan.stockscout.Activities;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.util.Log;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -13,12 +15,19 @@ import com.mhdarslan.stockscout.Helper.UIHelper;
 import com.mhdarslan.stockscout.Models.ConfirmationModel;
 import com.mhdarslan.stockscout.Models.PickModel;
 import com.mhdarslan.stockscout.Models.Products;
+import com.mhdarslan.stockscout.Models.StockUpdateRequest;
 import com.mhdarslan.stockscout.R;
+import com.mhdarslan.stockscout.Services.RetrofitClient;
 import com.mhdarslan.stockscout.Utills.DateFormater;
 import com.mhdarslan.stockscout.databinding.ActivityItemDetailBinding;
 
 import java.util.UUID;
 import java.util.concurrent.Executors;
+
+import cn.pedant.SweetAlert.SweetAlertDialog;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class ItemDetailActivity extends AppCompatActivity {
     ActivityItemDetailBinding binding;
@@ -26,6 +35,8 @@ public class ItemDetailActivity extends AppCompatActivity {
     AliasesAdapter aliasesAdapter;
     boolean syncStatus = false;
     DatabaseHelper databaseHelper;
+    SweetAlertDialog pDialog;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -35,6 +46,7 @@ public class ItemDetailActivity extends AppCompatActivity {
         binding.rvAliases.setLayoutManager(new LinearLayoutManager(this));
         product = getIntent().getParcelableExtra("product");
         databaseHelper = DatabaseHelper.getDb(this);
+        dialogInit();
         getData();
         clickListeners();
 
@@ -63,36 +75,90 @@ public class ItemDetailActivity extends AppCompatActivity {
 
         binding.btnPick.setOnClickListener(view -> {
             if(product.getOnHandQty() >= 1){
-                if (HttpWeb.isConnectingToInternet(this)) {
-                    syncStatus = true;
-                }
-                product.setOnHandQty(product.getOnHandQty() - 1);
-                product.setUpdatedAt(DateFormater.getDate());
-
-                ConfirmationModel confirmationModel = new ConfirmationModel(
-                        product.getName() + "(" + product.getItemCode() + ")",
-                        product.getUpdatedAt(),
-                        product.getOnHandQty(),
-                        syncStatus);
                 PickModel pickModel = new PickModel();
                 pickModel.setId(UUID.randomUUID().toString());
                 pickModel.setItemCode(product.getItemCode());
-                pickModel.setNewQuantity(product.getOnHandQty());
+                pickModel.setNewQuantity(product.getOnHandQty() - 1);
                 pickModel.setTimestamp(product.getUpdatedAt());
                 pickModel.setSyncStatus(syncStatus);
-                Executors.newSingleThreadExecutor().execute(() -> {
-                    databaseHelper.daoHelper().updateProduct(product);
-                    databaseHelper.daoHelper().insertPickProduct(pickModel);
-                    runOnUiThread(() -> {
-                        Intent intent = new Intent(this, PickActivity.class);
-                        intent.putExtra("confirmationModel", confirmationModel);
-                        startActivity(intent);
-                        finish();
-                    });
-                });                
+                if (HttpWeb.isConnectingToInternet(this)) {
+                    syncStatus = true;
+                    // send data in API
+                    pickModel.setSyncStatus(syncStatus);
+                    sendStockOnline(pickModel);
+                } else {
+                    offLineInventory(pickModel);
+                }
             } else {
                 UIHelper.showErrorDialog(this, getString(R.string.warning), getString(R.string.insufficient_quantity),3);
             }
         });
+    }
+
+    private void offLineInventory(PickModel pickModel) {
+        product.setOnHandQty(product.getOnHandQty() - 1);
+        product.setUpdatedAt(DateFormater.getDate());
+
+        ConfirmationModel confirmationModel = new ConfirmationModel(
+                product.getName() + "(" + product.getItemCode() + ")",
+                product.getUpdatedAt(),
+                product.getOnHandQty(),
+                syncStatus);
+        Executors.newSingleThreadExecutor().execute(() -> {
+            databaseHelper.daoHelper().updateProduct(product);
+            databaseHelper.daoHelper().insertPickProduct(pickModel);
+            runOnUiThread(() -> {
+                Intent intent = new Intent(this, PickActivity.class);
+                intent.putExtra("confirmationModel", confirmationModel);
+                startActivity(intent);
+                finish();
+            });
+        });
+    }
+
+    private void sendStockOnline(PickModel pickModel) {
+        pDialog.show();
+        StockUpdateRequest request = new StockUpdateRequest(
+                pickModel.getItemCode(),
+                pickModel.getNewQuantity(),
+                pickModel.getTimestamp());
+
+        RetrofitClient.getApiService()
+                .postStockUpdate(request)
+                .enqueue(new Callback<Void>() {
+                    @Override
+                    public void onResponse(Call<Void> call, Response<Void> response) {
+                        if (response.isSuccessful()) {
+
+                            pickModel.setSyncStatus(true);
+                            pDialog.dismiss();
+                            offLineInventory(pickModel);
+
+                        } else {
+                            Log.e("API", "Failed: " + response.code());
+                            syncStatus = false;
+                            pDialog.dismiss();
+                            pickModel.setSyncStatus(false);
+                            offLineInventory(pickModel);
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<Void> call, Throwable t) {
+                        Log.e("API", t.getMessage());
+                        syncStatus = false;
+                        pDialog.dismiss();
+                        pickModel.setSyncStatus(false);
+                        offLineInventory(pickModel);
+                    }
+                });
+
+    }
+
+    private void dialogInit() {
+        pDialog = new SweetAlertDialog(this, SweetAlertDialog.PROGRESS_TYPE);
+        pDialog.getProgressHelper().setBarColor(Color.parseColor("#A5DC86"));
+        pDialog.setTitleText("Loading");
+        pDialog.setCancelable(false);
     }
 }

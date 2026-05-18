@@ -142,6 +142,7 @@ public class MainActivity extends AppCompatActivity {
                     if(!productsList.isEmpty()){
                         Executors.newSingleThreadExecutor().execute(() -> {
                             databaseHelper.daoHelper().insertAllProducts(productsList);
+                            getProducts();
                         });
                     }
 
@@ -150,7 +151,6 @@ public class MainActivity extends AppCompatActivity {
                     Toast.makeText(MainActivity.this, response.message(), Toast.LENGTH_SHORT).show();
                 }
                 pDialog.dismiss();
-                getProducts();
             }
 
             @Override
@@ -158,7 +158,7 @@ public class MainActivity extends AppCompatActivity {
                 t.printStackTrace();
                 UIHelper.showErrorDialog(MainActivity.this, getString(R.string.error),getString(R.string.something_went_wrong),1);
 
-                pDialog.dismissWithAnimation();
+                pDialog.dismiss();
                 getProducts();
             }
         });
