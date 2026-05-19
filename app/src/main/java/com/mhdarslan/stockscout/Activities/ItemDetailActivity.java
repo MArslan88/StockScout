@@ -85,7 +85,7 @@ public class ItemDetailActivity extends AppCompatActivity {
                 pickModel.setId(UUID.randomUUID().toString());
                 pickModel.setItemCode(product.getItemCode());
                 pickModel.setNewQuantity(product.getOnHandQty() - 1);
-                pickModel.setTimestamp(product.getUpdatedAt());
+                pickModel.setTimestamp(DateFormater.getDate());
                 pickModel.setSyncStatus(syncStatus);
                 if (HttpWeb.isConnectingToInternet(this)) {
                     syncStatus = true;
