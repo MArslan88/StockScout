@@ -16,4 +16,5 @@
     <string name="warning">Warning</string>
     <string name="insufficient_quantity">On Hand Quantity is insufficient to pick</string>
     <string name="something_went_wrong">Something went wrong</string>
+    <string name="item_not_found">Item not found</string>
 </resources>

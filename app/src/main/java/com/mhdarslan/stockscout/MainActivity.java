@@ -106,6 +106,8 @@ public class MainActivity extends AppCompatActivity {
         Log.d("SearchDebug", "Filter text: " + text);
         if (productAdapter == null) {
             Log.d("SearchDebug", "productAdapter is null");
+            binding.noItemTxt.setVisibility(View.VISIBLE);
+            binding.rvProducts.setVisibility(View.GONE);
             return;
         }
 
@@ -126,6 +128,14 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         productAdapter.filterList(filteredList);
+
+        if (filteredList.isEmpty()) {
+            binding.noItemTxt.setVisibility(View.VISIBLE);
+            binding.rvProducts.setVisibility(View.GONE);
+        } else {
+            binding.noItemTxt.setVisibility(View.GONE);
+            binding.rvProducts.setVisibility(View.VISIBLE);
+        }
     }
 
     private void getProducts() {
@@ -136,6 +146,8 @@ public class MainActivity extends AppCompatActivity {
                     productsList.clear();
                     productsList.addAll(list);
                     if (!productsList.isEmpty()) {
+                        binding.noItemTxt.setVisibility(View.GONE);
+                        binding.rvProducts.setVisibility(View.VISIBLE);
                         productAdapter = new ProductAdapter(this, productsList, new ProductAdapter.OnItemClick() {
                             @Override
                             public void onClick(Products products) {
@@ -145,6 +157,9 @@ public class MainActivity extends AppCompatActivity {
                             }
                         });
                         binding.rvProducts.setAdapter(productAdapter);
+                    } else {
+                        binding.noItemTxt.setVisibility(View.VISIBLE);
+                        binding.rvProducts.setVisibility(View.GONE);
                     }
                 });
             });
