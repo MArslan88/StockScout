@@ -4,7 +4,7 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 public class RetrofitClient {
-    private static final String BASE_URL = "https://6a098219e7e3f433d4832457.mockapi.io/v1/";
+    private static final String BASE_URL = "https://6a37b6e7c105017aa6394138.mockapi.io/";
     private static Retrofit retrofit = null;
 
     public static ApiService getApiService() {
