@@ -11,7 +11,7 @@ import retrofit2.http.GET;
 import retrofit2.http.POST;
 
 public interface ApiService {
-    @GET("products")
+    @GET("https://raw.githubusercontent.com/MArslan88/StockScout/Local-version/Api/productsData.json")
     Call<List<Products>> getProducts();
 
     @POST("stockUpdates")

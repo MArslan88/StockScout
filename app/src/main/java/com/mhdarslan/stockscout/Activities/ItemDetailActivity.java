@@ -39,7 +39,7 @@ public class ItemDetailActivity extends AppCompatActivity {
     ActivityItemDetailBinding binding;
     Products product;
     AliasesAdapter aliasesAdapter;
-    boolean syncStatus = false;
+    boolean syncStatus = true;
     DatabaseHelper databaseHelper;
     SweetAlertDialog pDialog;
 
@@ -87,14 +87,16 @@ public class ItemDetailActivity extends AppCompatActivity {
                 pickModel.setNewQuantity(product.getOnHandQty() - 1);
                 pickModel.setTimestamp(DateFormater.getDate());
                 pickModel.setSyncStatus(syncStatus);
-                if (HttpWeb.isConnectingToInternet(this)) {
-                    syncStatus = true;
-                    // send data in API
-                    pickModel.setSyncStatus(syncStatus);
-                    sendStockOnline(pickModel);
-                } else {
-                    offLineInventory(pickModel);
-                }
+//                if (HttpWeb.isConnectingToInternet(this)) {
+//                    syncStatus = true;
+//                    // send data in API
+//                    pickModel.setSyncStatus(syncStatus);
+//                    sendStockOnline(pickModel);
+//                } else {
+//                    offLineInventory(pickModel);
+//                }
+                offLineInventory(pickModel);
+
             } else {
                 UIHelper.showErrorDialog(this, getString(R.string.warning), getString(R.string.insufficient_quantity),3);
             }
